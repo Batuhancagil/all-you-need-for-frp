@@ -145,10 +145,9 @@ export function FloatingVideoConference({
             {!focusTrack ? (
               <div className="lk-grid-layout-wrapper aynfrp-column-layout">
                 {tracks.map((tr) => (
-                  <ParticipantTile
-                    key={tileKey(tr)}
-                    trackRef={isTrackReference(tr) ? tr : undefined}
-                  />
+                  // Pass placeholders too: a camera that is not published yet still
+                  // needs a TrackRef, otherwise ParticipantTile throws and crashes the page.
+                  <ParticipantTile key={tileKey(tr)} trackRef={tr} />
                 ))}
               </div>
             ) : (
