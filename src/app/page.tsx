@@ -1,73 +1,103 @@
 import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 
 const features = [
   {
-    title: "Voice & video rooms",
+    icon: "🎙️",
+    title: "Voice & video at the table",
     description:
-      "LiveKit-powered channels with presence, mute and per-participant volume. Floating window keeps faces in sight while you roll.",
+      "LiveKit-powered call channels with push-to-talk, noise gate and per-player volume. A floating window keeps faces in sight while you play.",
   },
   {
-    title: "Transparent dice",
+    icon: "🎲",
+    title: "Dice everyone can trust",
     description:
-      "Shared d4–d100 rolls with initiative tracking, crit/fumble highlights and a full roll history for your GM to scroll back through.",
+      "Shared rolls from d4 to d100 with full notation, crit and fumble highlights, initiative tracking and a history your GM can scroll back through.",
   },
   {
-    title: "Character sheets & chat",
+    icon: "📜",
+    title: "Sheets, notes & chat",
     description:
-      "Light-weight JSON character sheets, image-capable chat channels and recap tools. Zero downloads, everyone plays in the browser.",
+      "Character sheets, a live shared campaign document, image-friendly chat channels and session recaps. Nothing to install.",
   },
+];
+
+const steps = [
+  { title: "Sign in", body: "Use your Google account. We only keep your name and email." },
+  { title: "Open a room", body: "Name your table, pick private or public, and you are the host." },
+  { title: "Share the invite", body: "Send the code or link. Players drop straight into the room." },
 ];
 
 export default function Home() {
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-14 px-6 py-16 md:py-24">
-      <section className="flex flex-col gap-6">
-        <span className="app-badge w-fit">Tabletop toolkit</span>
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-5xl">
-          Roll dice, keep secrets, and{" "}
-          <span className="text-indigo-600 dark:text-indigo-400">blame the goblin</span>.
-        </h1>
-        <p className="max-w-2xl text-base text-[color:var(--foreground-muted)] md:text-lg">
-          Spin up a TTRPG room in seconds. Invite players with a code, roll together, and
-          keep voice, video and chat in one place &mdash; no downloads, no fuss.
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/join" className="app-btn app-btn--primary">
-            Enter the tavern
-          </Link>
-          <Link href="/account" className="app-btn app-btn--ghost">
-            My account
-          </Link>
+    <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl flex-col gap-20 px-6 py-14 md:py-24">
+      <section className="grid items-center gap-12 md:grid-cols-[1.25fr_1fr]">
+        <div className="flex flex-col gap-6">
+          <span className="app-eyebrow">Your tabletop, in one tab</span>
+          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] md:text-6xl">
+            Roll dice, keep secrets, and{" "}
+            <em className="text-[color:var(--accent)]">blame the goblin</em>.
+          </h1>
+          <p className="max-w-xl text-base text-[color:var(--foreground-muted)] md:text-lg">
+            Spin up a room for your campaign in seconds. Voice, video, chat, dice and character
+            sheets all live together, so the session stays about the story.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/join" className="app-btn app-btn--primary h-11 px-6 text-base">
+              Enter the tavern
+            </Link>
+            <Link href="/account" className="app-btn app-btn--ghost h-11 px-5">
+              My sessions
+            </Link>
+          </div>
+        </div>
+
+        <div className="relative mx-auto hidden aspect-square w-full max-w-sm md:block" aria-hidden>
+          <div className="absolute inset-6 rounded-full bg-[color:var(--accent)] opacity-20 blur-3xl" />
+          <BrandMark className="d20-float relative h-full w-full text-[color:var(--accent)]" />
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
+      <section className="grid gap-5 md:grid-cols-3">
         {features.map((feature) => (
-          <div key={feature.title} className="app-card p-6">
-            <h2 className="text-base font-semibold">{feature.title}</h2>
-            <p className="mt-2 text-sm text-[color:var(--foreground-muted)]">
+          <div key={feature.title} className="app-card app-card--interactive p-6">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border app-divider bg-[color:var(--surface-muted)] text-xl">
+              {feature.icon}
+            </span>
+            <h2 className="mt-4 text-lg font-semibold">{feature.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-[color:var(--foreground-muted)]">
               {feature.description}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="app-card flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--foreground-muted)]">
-            How it works
-          </p>
-          <h2 className="mt-1 text-lg font-semibold">
-            Sign in, create a room, share the invite.
-          </h2>
-          <p className="mt-1 text-sm text-[color:var(--foreground-muted)]">
-            Everyone you invite gets a private session and can rejoin anytime from their
-            recent sessions list.
-          </p>
+      <section className="app-card overflow-hidden p-0">
+        <div className="grid md:grid-cols-[1fr_1.4fr]">
+          <div className="flex flex-col justify-between gap-6 border-b app-divider bg-[color:var(--surface-muted)] p-8 md:border-b-0 md:border-r">
+            <div>
+              <span className="app-eyebrow">How it works</span>
+              <h2 className="mt-2 text-2xl font-semibold">From invite to first roll in a minute.</h2>
+            </div>
+            <Link href="/join" className="app-btn app-btn--accent w-fit">
+              Start a room
+            </Link>
+          </div>
+          <ol className="grid gap-0 sm:grid-cols-3">
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className="flex flex-col gap-2 border-b app-divider p-6 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
+              >
+                <span className="font-display text-3xl font-semibold text-[color:var(--accent)]">
+                  {index + 1}
+                </span>
+                <p className="text-sm font-semibold">{step.title}</p>
+                <p className="text-sm text-[color:var(--foreground-muted)]">{step.body}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <Link href="/join" className="app-btn app-btn--accent self-start md:self-auto">
-          Start a room
-        </Link>
       </section>
     </div>
   );

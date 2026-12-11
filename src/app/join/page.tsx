@@ -3,12 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
-
-type RecentRoom = {
-  roomId: string;
-  inviteCode: string;
-  name: string;
-};
+import { saveRecentRoom, useRecentRooms, type RecentRoom } from "@/lib/recent-rooms";
 
 type ApiResponse<T> = {
   data: T | null;
@@ -24,7 +19,6 @@ type PublicRoom = {
   createdAt: string;
 };
 
-const RECENT_KEY = "aynfrp:recentRooms";
 const NAME_KEY = "aynfrp:lastName";
 
 const sessionStateLabel: Record<PublicRoom["sessionState"], { label: string; cls: string }> = {
@@ -68,16 +62,7 @@ function JoinPageContent() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [publicRoomsLoading, setPublicRoomsLoading] = useState(false);
-  const [recentRooms, setRecentRooms] = useState<RecentRoom[]>(() => {
-    if (typeof window === "undefined") return [];
-    const storedRooms = localStorage.getItem(RECENT_KEY);
-    if (!storedRooms) return [];
-    try {
-      return JSON.parse(storedRooms) as RecentRoom[];
-    } catch {
-      return [];
-    }
-  });
+  const recentRooms = useRecentRooms();
   const [publicRooms, setPublicRooms] = useState<PublicRoom[]>([]);
   const [displayName, setDisplayName] = useState(() => {
     if (typeof window === "undefined") return "";
@@ -132,9 +117,7 @@ function JoinPageContent() {
   }, [status]);
 
   function updateRecent(room: RecentRoom) {
-    const next = [room, ...recentRooms.filter((r) => r.roomId !== room.roomId)].slice(0, 5);
-    setRecentRooms(next);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    saveRecentRoom(room);
   }
 
   async function joinByInviteCode(code: string, nameOverride?: string) {
@@ -254,7 +237,7 @@ function JoinPageContent() {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-2xl flex-col gap-8 px-6 py-16">
         <header>
-          <span className="app-badge">Sign in required</span>
+          <span className="app-eyebrow">Sign in required</span>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight">
             {inviteFromUrl ? "Sign in to accept the invite" : "Sign in to join a session"}
           </h1>
@@ -265,7 +248,7 @@ function JoinPageContent() {
           </p>
         </header>
         {error ? (
-          <div className="app-card border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+          <div className="app-alert" role="alert">
             {error}
           </div>
         ) : null}
@@ -289,8 +272,8 @@ function JoinPageContent() {
   return (
     <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-10 px-6 py-12 md:py-16">
       <header className="flex flex-col gap-2">
-        <span className="app-badge w-fit">Rooms</span>
-        <h1 className="text-3xl font-semibold tracking-tight">Join or start a session</h1>
+        <span className="app-eyebrow">The tavern</span>
+        <h1 className="text-3xl font-semibold md:text-4xl">Join or start a session</h1>
         <p className="max-w-xl text-sm text-[color:var(--foreground-muted)]">
           Jump in with an invite code, create a new room, or rejoin one of your recent
           sessions.
@@ -308,13 +291,13 @@ function JoinPageContent() {
       </header>
 
       {error ? (
-        <div className="app-card border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300">
+        <div className="app-alert" role="alert">
           {error}
         </div>
       ) : null}
 
       {inviteFromUrl ? (
-        <div className="app-card border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+        <div className="app-notice">
           You&apos;ve been invited to room <span className="font-mono font-semibold">{inviteFromUrl}</span>.
           {" "}Confirm your display name below, then tap{" "}
           <span className="font-semibold">Join room</span>. You can change it again inside the room.
@@ -322,13 +305,13 @@ function JoinPageContent() {
       ) : null}
 
       <section className="grid gap-6 lg:grid-cols-2">
-        <div className={`app-card p-6 ${inviteFromUrl ? "ring-2 ring-amber-300 dark:ring-amber-600" : ""}`}>
+        <div className={`app-card p-6 ${inviteFromUrl ? "ring-2 ring-[color:var(--accent)]" : ""}`}>
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold">Join with invite</h2>
-            <span className="app-badge">{inviteFromUrl ? "From link" : "Fastest"}</span>
+            <span className="app-badge app-badge--accent">{inviteFromUrl ? "From link" : "Fastest"}</span>
           </div>
           <div className="mt-4 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-[color:var(--foreground-muted)]">
+            <label className="app-label">
               Invite code
               <input
                 className="app-input font-mono tracking-[0.3em]"
@@ -338,7 +321,7 @@ function JoinPageContent() {
                 maxLength={12}
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-[color:var(--foreground-muted)]">
+            <label className="app-label">
               Display name in room
               <input
                 className="app-input"
@@ -372,7 +355,7 @@ function JoinPageContent() {
             <span className="app-badge">New session</span>
           </div>
           <div className="mt-4 flex flex-col gap-4">
-            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-[color:var(--foreground-muted)]">
+            <label className="app-label">
               Room name
               <input
                 className="app-input"
@@ -381,7 +364,7 @@ function JoinPageContent() {
                 onChange={(event) => setRoomName(event.target.value)}
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-[color:var(--foreground-muted)]">
+            <label className="app-label">
               Host display name
               <input
                 className="app-input"
@@ -397,7 +380,7 @@ function JoinPageContent() {
             <p className="text-xs text-[color:var(--foreground-muted)]">
               Every room comes with chat, voice, video, dice and a shared collaborative document built in.
             </p>
-            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-[color:var(--foreground-muted)]">
+            <label className="app-label">
               Privacy
               <select
                 className="app-select"
@@ -441,7 +424,7 @@ function JoinPageContent() {
               <button
                 key={room.roomId}
                 type="button"
-                className="rounded-xl border app-divider px-4 py-3 text-left transition hover:bg-[color:var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl border app-divider bg-[color:var(--surface)] px-4 py-3 text-left transition hover:border-[color:var(--accent)] hover:bg-[color:var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={() => handleRejoin(room)}
                 disabled={loading}
               >
@@ -479,7 +462,7 @@ function JoinPageContent() {
                 <button
                   key={room.id}
                   type="button"
-                  className="rounded-xl border app-divider px-4 py-3 text-left transition hover:bg-[color:var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-xl border app-divider bg-[color:var(--surface)] px-4 py-3 text-left transition hover:border-[color:var(--accent)] hover:bg-[color:var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
                   onClick={() => handleJoinPublic(room)}
                   disabled={loading || displayName.trim().length === 0}
                 >
@@ -492,7 +475,7 @@ function JoinPageContent() {
                     {room.participantCount} player{room.participantCount === 1 ? "" : "s"}
                   </p>
                   {displayName.trim().length === 0 ? (
-                    <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                    <p className="mt-2 text-xs text-[color:var(--accent)]">
                       Enter a display name above first.
                     </p>
                   ) : null}

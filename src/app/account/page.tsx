@@ -1,34 +1,17 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
-
-type RecentRoom = {
-  roomId: string;
-  inviteCode: string;
-  name: string;
-};
-
-const RECENT_KEY = "aynfrp:recentRooms";
+import { useRecentRooms } from "@/lib/recent-rooms";
 
 export default function AccountPage() {
   const { data: session, status } = useSession();
-  const [recentRooms] = useState<RecentRoom[]>(() => {
-    if (typeof window === "undefined") return [];
-    const storedRooms = localStorage.getItem(RECENT_KEY);
-    if (!storedRooms) return [];
-    try {
-      return JSON.parse(storedRooms) as RecentRoom[];
-    } catch {
-      return [];
-    }
-  });
+  const recentRooms = useRecentRooms();
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-8 px-6 py-12 md:py-16">
       <header className="flex flex-col gap-2">
-        <span className="app-badge w-fit">Account</span>
+        <span className="app-eyebrow">Account</span>
         <h1 className="text-3xl font-semibold tracking-tight">Your account</h1>
         <p className="text-sm text-[color:var(--foreground-muted)]">
           Manage your sign-in and jump back into recent sessions.

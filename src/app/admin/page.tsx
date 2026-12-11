@@ -28,20 +28,23 @@ export default function AdminPage() {
   const [roomNamePrefix, setRoomNamePrefix] = useState("");
   const [privacy, setPrivacy] = useState<"private" | "public">("private");
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
-  const [isAdmin] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return localStorage.getItem("aynfrp:isAdmin") === "true";
-  });
+  const [access, setAccess] = useState<"checking" | "allowed" | "denied">("checking");
 
   useEffect(() => {
     async function loadRooms() {
       const res = await fetch("/api/admin/rooms");
+      if (res.status === 401 || res.status === 403) {
+        setAccess("denied");
+        return;
+      }
+      setAccess("allowed");
       const payload = (await res.json()) as ApiResponse<{ rooms: Room[] }>;
       if (payload.data) setRooms(payload.data.rooms);
     }
 
     async function loadDefaults() {
       const res = await fetch("/api/admin/defaults");
+      if (!res.ok) return;
       const payload = (await res.json()) as ApiResponse<{
         defaults: { roomNamePrefix?: string; privacy?: "private" | "public" };
       }>;
@@ -53,6 +56,7 @@ export default function AdminPage() {
 
     async function loadMetrics() {
       const res = await fetch("/api/metrics");
+      if (!res.ok) return;
       const payload = (await res.json()) as ApiResponse<{ metrics: Metrics }>;
       if (payload.data) setMetrics(payload.data.metrics);
     }
@@ -64,22 +68,35 @@ export default function AdminPage() {
 
   async function saveDefaults() {
     setSaveStatus("saving");
-    await fetch("/api/admin/defaults", {
+    const res = await fetch("/api/admin/defaults", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ roomNamePrefix, privacy }),
     });
+    if (!res.ok) {
+      setSaveStatus("idle");
+      return;
+    }
     setSaveStatus("saved");
     setTimeout(() => setSaveStatus("idle"), 1500);
   }
 
-  if (!isAdmin) {
+  if (access === "checking") {
     return (
       <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-2xl flex-col gap-4 px-6 py-16">
-        <span className="app-badge w-fit">Admin</span>
+        <p className="text-sm text-[color:var(--foreground-muted)]">Checking access…</p>
+      </main>
+    );
+  }
+
+  if (access === "denied") {
+    return (
+      <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-2xl flex-col gap-4 px-6 py-16">
+        <span className="app-eyebrow">Admin</span>
         <h1 className="text-3xl font-semibold tracking-tight">Admin access required</h1>
         <p className="text-sm text-[color:var(--foreground-muted)]">
-          Enable admin mode from the Join page to access admin tools.
+          This page is only available to site admins. Sign in with an account listed in
+          the ADMIN_EMAILS setting.
         </p>
         <Link href="/join" className="app-btn app-btn--ghost w-fit">
           Back to join
@@ -91,7 +108,7 @@ export default function AdminPage() {
   return (
     <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-5xl flex-col gap-10 px-6 py-12 md:py-16">
       <header className="flex flex-col gap-2">
-        <span className="app-badge w-fit">Admin</span>
+        <span className="app-eyebrow">Admin</span>
         <h1 className="text-3xl font-semibold tracking-tight">Room organization</h1>
         <p className="text-sm text-[color:var(--foreground-muted)]">
           Global defaults, active rooms and quick metrics.

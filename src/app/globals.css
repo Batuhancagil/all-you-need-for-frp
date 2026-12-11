@@ -2,35 +2,77 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * "Tavern" design system.
+ * Light = warm parchment, dark = candle-lit night. Ember/gold accent.
+ * The zinc scale is remapped to warm neutrals so every existing zinc-*
+ * utility in the app (room page, sheets, chat) picks up the new palette.
+ */
+@theme {
+  --color-zinc-50: #fbf8f3;
+  --color-zinc-100: #f4eee4;
+  --color-zinc-200: #e8dfd1;
+  --color-zinc-300: #d5c8b5;
+  --color-zinc-400: #a6978a;
+  --color-zinc-500: #7c6f62;
+  --color-zinc-600: #5d5248;
+  --color-zinc-700: #443b33;
+  --color-zinc-800: #2e2721;
+  --color-zinc-900: #201b17;
+  --color-zinc-950: #141110;
+
+  --color-ember-50: #fdf4ec;
+  --color-ember-100: #fae3cf;
+  --color-ember-200: #f4c39c;
+  --color-ember-300: #ec9e63;
+  --color-ember-400: #e27f3a;
+  --color-ember-500: #cf6223;
+  --color-ember-600: #b5471b;
+  --color-ember-700: #93361a;
+  --color-ember-800: #772d1b;
+  --color-ember-900: #612718;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman", serif;
+}
+
 :root {
-  --surface: #ffffff;
-  --surface-muted: #f7f7f8;
-  --surface-elevated: #ffffff;
-  --foreground: #18181b;
-  --foreground-muted: #52525b;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --accent: #4f46e5;
-  --accent-foreground: #ffffff;
-  --ring: rgba(79, 70, 229, 0.35);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji";
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+  --surface: #f6f1e7;
+  --surface-muted: #efe7d8;
+  --surface-elevated: #fffdf8;
+  --foreground: #231c15;
+  --foreground-muted: #6b5d4c;
+  --border: #e2d6c2;
+  --border-strong: #cfbfa5;
+  --accent: #b5471b;
+  --accent-strong: #93361a;
+  --accent-foreground: #fff8f0;
+  --gold: #b7791f;
+  --ring: rgba(181, 71, 27, 0.3);
+  --glow: rgba(207, 98, 35, 0.14);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(60, 40, 20, 0.06),
+    0 8px 24px -12px rgba(60, 40, 20, 0.18);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
 }
 
 .dark {
-  --surface: #09090b;
-  --surface-muted: #0f0f12;
-  --surface-elevated: #18181b;
-  --foreground: #f4f4f5;
-  --foreground-muted: #a1a1aa;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --accent: #818cf8;
-  --accent-foreground: #0b0b10;
-  --ring: rgba(129, 140, 248, 0.45);
+  --surface: #13100d;
+  --surface-muted: #1a1612;
+  --surface-elevated: #211b16;
+  --foreground: #f3ebdd;
+  --foreground-muted: #b3a48f;
+  --border: #352c24;
+  --border-strong: #4a3f33;
+  --accent: #e8a33d;
+  --accent-strong: #f2b95c;
+  --accent-foreground: #1a120a;
+  --gold: #e8a33d;
+  --ring: rgba(232, 163, 61, 0.35);
+  --glow: rgba(232, 163, 61, 0.1);
+  --shadow-card: 0 1px 0 rgba(255, 240, 220, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 12px 32px -16px rgba(0, 0, 0, 0.7);
 }
 
 @theme inline {
@@ -52,20 +94,28 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(1200px 600px at 10% -10%, var(--glow), transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, var(--glow), transparent 55%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 
 /*
  * Dark-mode defaults for native form controls.
- *
- * Many inputs/textareas/selects in the app use raw Tailwind utilities like
- * `border border-zinc-200` without an explicit background or text color, and
- * sit inside light gradient cards that don't have dark variants. In dark mode
- * the text would inherit `dark:text-zinc-100` from the body while the element
- * itself stays transparent, leaving light text on a light surface.
- *
- * We use `:where()` to keep specificity at (0,0,1) so that any explicit
- * Tailwind utility (`bg-white`, `text-zinc-900`, `dark:bg-...`, etc.) still
- * overrides these defaults.
+ * `:where()` keeps specificity at (0,0,1) so explicit Tailwind utilities win.
  */
 :where(.dark)
   input:where(
@@ -87,15 +137,11 @@ body {
   color: var(--foreground-muted);
 }
 
-/*
- * Light-only surfaces (e.g. `bg-white`, `bg-zinc-50`, amber/orange gradient
- * cards) retain their intentionally bright look in dark mode — those cards
- * use explicit dark text classes like `text-amber-900` that stay readable.
- * Form controls on top of them still need to be legible, so the rules above
- * give them their own dark surface + foreground.
- */
+:where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: var(--accent);
+}
 
-/* Utility-ish reusable surface & control styles */
+/* Reusable surface & control styles */
 .app-surface {
   background: var(--surface);
   color: var(--foreground);
@@ -104,12 +150,28 @@ body {
 .app-card {
   background-color: var(--surface-elevated);
   border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px rgba(15, 15, 20, 0.04), 0 1px 3px rgba(15, 15, 20, 0.04);
+  border-radius: 1.125rem;
+  box-shadow: var(--shadow-card);
+}
+
+.app-card--interactive {
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.app-card--interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
 }
 
 .app-divider {
   border-color: var(--border);
+}
+
+.app-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .app-btn {
@@ -118,17 +180,19 @@ body {
   justify-content: center;
   gap: 0.5rem;
   height: 2.5rem;
-  padding: 0 1.1rem;
-  border-radius: 9999px;
+  padding: 0 1.15rem;
+  border-radius: 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.005em;
+  white-space: nowrap;
   transition:
     background-color 120ms ease,
     color 120ms ease,
     border-color 120ms ease,
     box-shadow 120ms ease,
-    transform 120ms ease;
+    transform 120ms ease,
+    filter 120ms ease;
   cursor: pointer;
   border: 1px solid transparent;
 }
@@ -145,26 +209,20 @@ body {
 }
 
 .app-btn--primary {
-  background: #18181b;
-  color: #fafafa;
+  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+  color: var(--accent-foreground);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px -8px var(--accent);
 }
 .app-btn--primary:hover:not(:disabled) {
-  background: #27272a;
-}
-.dark .app-btn--primary {
-  background: #f4f4f5;
-  color: #09090b;
-}
-.dark .app-btn--primary:hover:not(:disabled) {
-  background: #e4e4e7;
+  filter: brightness(1.06);
 }
 
 .app-btn--accent {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: var(--foreground);
+  color: var(--surface);
 }
 .app-btn--accent:hover:not(:disabled) {
-  filter: brightness(1.05);
+  filter: brightness(1.15);
 }
 
 .app-btn--ghost {
@@ -174,25 +232,26 @@ body {
 }
 .app-btn--ghost:hover:not(:disabled) {
   background: var(--surface-muted);
+  border-color: var(--border-strong);
 }
 
 .app-btn--danger {
-  background: #dc2626;
+  background: #b42318;
   color: #fff;
 }
 .app-btn--danger:hover:not(:disabled) {
-  background: #b91c1c;
+  background: #912018;
 }
 
 .app-input,
 .app-textarea,
 .app-select {
   width: 100%;
-  border-radius: 0.625rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-elevated);
   color: var(--foreground);
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.8rem;
   font-size: 0.875rem;
   line-height: 1.4;
   transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
@@ -200,6 +259,7 @@ body {
 .app-input::placeholder,
 .app-textarea::placeholder {
   color: var(--foreground-muted);
+  opacity: 0.8;
 }
 .app-input:hover,
 .app-textarea:hover,
@@ -214,11 +274,20 @@ body {
   box-shadow: 0 0 0 3px var(--ring);
 }
 
+.app-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--foreground-muted);
+}
+
 .app-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.125rem 0.5rem;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
@@ -226,7 +295,13 @@ body {
   font-size: 0.6875rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+}
+
+.app-badge--accent {
+  border-color: transparent;
+  background: var(--ring);
+  color: var(--accent);
 }
 
 .app-badge--success {
@@ -257,6 +332,41 @@ body {
 .dark .app-badge--danger {
   background: rgba(220, 38, 38, 0.2);
   color: #fda4af;
+}
+
+.app-alert {
+  border-radius: 0.875rem;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+}
+.dark .app-alert {
+  color: #fca5a5;
+}
+
+.app-notice {
+  border-radius: 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--foreground);
+  padding: 0.875rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Decorative d20 used on the landing page */
+@keyframes d20-float {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
+}
+.d20-float {
+  animation: d20-float 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .d20-float {
+    animation: none;
+  }
 }
 
 /* Keep LiveKit call controls visible so camera/mic buttons are always easy to access. */

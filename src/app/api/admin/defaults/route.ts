@@ -1,8 +1,12 @@
 import { ok, fail } from "@/server/api";
 import { prisma } from "@/server/db";
 import { mapPrivacy } from "@/server/room-mappers";
+import { requireSiteAdmin } from "@/server/site-admin";
 
 export async function GET() {
+  const denied = await requireSiteAdmin();
+  if (denied) return denied;
+
   const settings = await prisma.adminSettings.findUnique({
     where: { id: "singleton" },
   });
@@ -15,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireSiteAdmin();
+  if (denied) return denied;
+
   const body = await request.json().catch(() => null);
   if (!body) {
     return fail("invalid_body", "Request body must be JSON");
@@ -25,12 +32,12 @@ export async function POST(request: Request) {
   const defaults = await prisma.adminSettings.upsert({
     where: { id: "singleton" },
     update: {
-      roomNamePrefix: body.roomNamePrefix,
+      roomNamePrefix: typeof body.roomNamePrefix === "string" ? body.roomNamePrefix.slice(0, 60) : undefined,
       privacy,
     },
     create: {
       id: "singleton",
-      roomNamePrefix: body.roomNamePrefix,
+      roomNamePrefix: typeof body.roomNamePrefix === "string" ? body.roomNamePrefix.slice(0, 60) : undefined,
       privacy,
     },
   });

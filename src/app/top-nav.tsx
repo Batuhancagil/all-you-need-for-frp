@@ -3,31 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { usePathname } from "next/navigation";
+import BrandMark from "@/components/BrandMark";
 import { useTheme } from "@/components/ThemeProvider";
-
-type RecentRoom = {
-  roomId: string;
-  inviteCode: string;
-  name: string;
-};
-
-const RECENT_KEY = "aynfrp:recentRooms";
-
-function readRecent(): RecentRoom[] {
-  if (typeof window === "undefined") return [];
-  const storedRooms = localStorage.getItem(RECENT_KEY);
-  if (!storedRooms) return [];
-  try {
-    return JSON.parse(storedRooms) as RecentRoom[];
-  } catch {
-    return [];
-  }
-}
+import { useRecentRooms } from "@/lib/recent-rooms";
 
 export default function TopNav() {
   const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [recentRooms, setRecentRooms] = useState<RecentRoom[]>(() => readRecent());
+  const recentRooms = useRecentRooms();
+  const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement | null>(null);
   const { theme, toggleTheme } = useTheme();
 
@@ -39,16 +24,19 @@ export default function TopNav() {
         setMenuOpen(false);
       }
     }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
     window.addEventListener("mousedown", onClick);
-    return () => window.removeEventListener("mousedown", onClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onClick);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [menuOpen]);
 
   function handleToggleMenu() {
-    setMenuOpen((open) => {
-      const next = !open;
-      if (next) setRecentRooms(readRecent());
-      return next;
-    });
+    setMenuOpen((open) => !open);
   }
 
   return (
@@ -58,10 +46,10 @@ export default function TopNav() {
           href="/"
           className="inline-flex items-center gap-2 text-sm font-semibold"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-[9px] font-bold tracking-tight text-white shadow-sm">
-            AYNFF
+          <BrandMark className="h-8 w-8 text-[color:var(--accent)]" />
+          <span className="hidden font-display text-base tracking-tight sm:inline">
+            AllYouNeed<span className="text-[color:var(--accent)]">ForFRP</span>
           </span>
-          <span className="hidden sm:inline">AllYouNeedForFRP</span>
         </Link>
 
         <div ref={menuRef} className="relative flex items-center gap-2">
@@ -85,18 +73,25 @@ export default function TopNav() {
           </button>
           <Link
             href="/join"
-            className="hidden sm:inline-flex h-9 items-center rounded-full border app-divider px-3 text-xs font-semibold text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]"
+            className={`hidden sm:inline-flex h-9 items-center rounded-full border px-3 text-xs font-semibold transition hover:bg-[color:var(--surface-muted)] ${
+              pathname === "/join"
+                ? "border-[color:var(--accent)] text-[color:var(--accent)]"
+                : "app-divider text-[color:var(--foreground)]"
+            }`}
           >
             Rooms
           </Link>
           {status === "authenticated" ? (
             <button
               type="button"
-              className="inline-flex h-9 max-w-[160px] items-center truncate rounded-full border app-divider px-3 text-xs font-semibold text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]"
+              className="inline-flex h-9 max-w-[180px] items-center gap-2 truncate rounded-full border app-divider pl-1 pr-3 text-xs font-semibold text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-muted)]"
               onClick={handleToggleMenu}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent)] text-[11px] font-bold uppercase text-[color:var(--accent-foreground)]">
+                {(session?.user?.name || session?.user?.email || "?").charAt(0)}
+              </span>
               <span className="truncate">
                 {session?.user?.name || session?.user?.email || "Profile"}
               </span>
@@ -104,7 +99,7 @@ export default function TopNav() {
           ) : (
             <button
               type="button"
-              className="app-btn app-btn--primary h-9 px-3 text-xs"
+              className="app-btn app-btn--primary h-9 px-4 text-xs"
               onClick={() => signIn("google", { callbackUrl: "/join" })}
             >
               Sign in

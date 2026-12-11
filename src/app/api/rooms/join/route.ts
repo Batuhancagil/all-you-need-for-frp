@@ -30,15 +30,15 @@ export async function POST(request: Request) {
     return fail("invite_not_found", "Invite code was not found", 404);
   }
 
-  // Reuse participant if same name + lastSeen within 5 min (double-click, refresh).
-  // If lastSeen > 5 min, create new participant (treated as fresh join).
+  // A signed-in user always gets their existing participant back, so rejoining
+  // keeps their role (admin/GM) instead of creating a duplicate player.
+  // Legacy anonymous participants are only claimed within 5 min (double-click, refresh).
   const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000);
   const existingForUser = currentUser
     ? await prisma.participant.findFirst({
         where: {
           roomId: room.id,
           userId: currentUser.id,
-          lastSeen: { gte: fiveMinAgo },
         },
         orderBy: { lastSeen: "desc" },
       })

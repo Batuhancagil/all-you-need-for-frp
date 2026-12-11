@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/server/db";
 import { mapParticipantRole } from "@/server/room-mappers";
+import { resolveRoomParticipantAccess } from "@/server/room-participant-session";
 
 export const runtime = "nodejs";
 
@@ -17,6 +18,11 @@ export async function GET(
   const since = request.nextUrl.searchParams.get("since");
   if (!channelId) {
     return new Response("channelId is required", { status: 400 });
+  }
+
+  const access = await resolveRoomParticipantAccess({ request, roomId });
+  if ("error" in access) {
+    return access.error;
   }
 
   const channel = await prisma.channel.findFirst({

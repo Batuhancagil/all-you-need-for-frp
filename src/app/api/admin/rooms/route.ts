@@ -1,8 +1,12 @@
 import { ok } from "@/server/api";
 import { prisma } from "@/server/db";
 import { mapPrivacy, mapSessionState } from "@/server/room-mappers";
+import { requireSiteAdmin } from "@/server/site-admin";
 
 export async function GET() {
+  const denied = await requireSiteAdmin();
+  if (denied) return denied;
+
   const rooms = await prisma.room.findMany({
     orderBy: { createdAt: "desc" },
     select: {

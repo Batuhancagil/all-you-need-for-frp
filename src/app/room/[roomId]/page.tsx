@@ -8,7 +8,7 @@ import { signIn, useSession } from "next-auth/react";
 import { LiveKitRoom, VideoConference, useLocalParticipant } from "@livekit/components-react";
 import { ParticipantVolumeController } from "@/components/ParticipantVolumeController";
 import "@livekit/components-styles";
-import { ParticipantEvent, Track, type LocalTrackPublication, type TrackPublication } from "livekit-client";
+import { ParticipantEvent, Track, type TrackPublication } from "livekit-client";
 import { animate } from "animejs";
 
 const CharacterSheetEditor = dynamic(
@@ -816,9 +816,9 @@ function VoiceRuntimeControls({
 
     syncPublication();
 
-    const onPublished = (_pub: LocalTrackPublication) => syncPublication();
-    const onUnpublished = (_pub: LocalTrackPublication) => syncPublication();
-    const onMuteChanged = (_pub: TrackPublication) => syncPublication();
+    const onPublished = () => syncPublication();
+    const onUnpublished = () => syncPublication();
+    const onMuteChanged = () => syncPublication();
 
     localParticipant.on(ParticipantEvent.LocalTrackPublished, onPublished);
     localParticipant.on(ParticipantEvent.LocalTrackUnpublished, onUnpublished);
@@ -951,6 +951,8 @@ function VoiceRuntimeControls({
     if (!mediaTrack) return;
     const shouldEnable = mode === "ptt" ? pttActive : isNoiseOpen;
     if (mediaTrack.enabled !== shouldEnable) {
+      // The MediaStreamTrack is a browser object owned by LiveKit, not React state.
+      // eslint-disable-next-line react-hooks/immutability
       mediaTrack.enabled = shouldEnable;
     }
   }, [isNoiseOpen, mode, pttActive, micPublication]);

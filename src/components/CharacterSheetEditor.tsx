@@ -354,7 +354,9 @@ export function CharacterSheetEditor({
   const isDirty = currentSnapshot !== savedSnapshot;
 
   useEffect(() => {
+    // Read the saved order after mount so server and client render the same first pass.
     const stored = loadStoredSectionOrder();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSectionOrder(stored);
   }, []);
 

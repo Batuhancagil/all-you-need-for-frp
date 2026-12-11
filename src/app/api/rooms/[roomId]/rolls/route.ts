@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { ok, fail } from "@/server/api";
 import { prisma } from "@/server/db";
+import { resolveRoomParticipantAccess } from "@/server/room-participant-session";
 
 export async function GET(
   request: NextRequest,
@@ -14,6 +15,10 @@ export async function GET(
   });
   if (!room) {
     return fail("room_not_found", "Room not found", 404);
+  }
+  const access = await resolveRoomParticipantAccess({ request, roomId });
+  if ("error" in access) {
+    return access.error;
   }
 
   const since = sinceRaw ? new Date(sinceRaw) : null;
