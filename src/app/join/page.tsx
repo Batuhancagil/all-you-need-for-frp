@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 
@@ -44,6 +44,20 @@ function deriveAccountName(session: {
 }
 
 export default function JoinPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-3xl flex-col gap-8 px-6 py-16">
+          <p className="text-sm text-[color:var(--foreground-muted)]">Loading…</p>
+        </main>
+      }
+    >
+      <JoinPageContent />
+    </Suspense>
+  );
+}
+
+function JoinPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inviteFromUrl = (searchParams.get("code") ?? searchParams.get("invite") ?? "").trim().toUpperCase();
